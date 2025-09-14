@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IML - Online Food Ordering</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(rgba(255, 255, 255, 0.75), rgba(255, 255, 255, 0.75)), 
+                        url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="60" viewBox="0 0 100 60"><rect width="100" height="20" fill="%23CE1126" /><rect y="20" width="100" height="20" fill="%23002868" /><rect y="40" width="100" height="20" fill="%23CE1126" /><circle cx="50" cy="30" r="10" fill="%23002868" /></svg>');
+            background-size: cover;
+            background-attachment: fixed;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background: linear-gradient(to right, #ce1126, #002868);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .logo {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .tagline {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+        }
+        
+        .tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+        
+        .tab {
+            padding: 12px 24px;
+            background: #f1f1f1;
+            border: none;
+            border-radius: 5px 5px 0 0;
+            margin: 0 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        
+        .tab.active {
+            background: #ce1126;
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .menu-section {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .section-title {
+            color: #ce1126;
+            border-bottom: 2px solid #ce1126;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+        }
+        
+        .menu-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .menu-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .menu-item:hover {
+            transform: translateY(-5px);
+        }
+        
+        .item-info {
+            flex: 1;
+        }
+        
+        .item-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #333;
+        }
+        
+        .item-price {
+            color: #ce1126;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+        
+        .item-desc {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .add-to-cart {
+            background: #ce1126;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .add-to-cart:hover {
+            background: #002868;
+        }
+        
+        .cart-section {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .cart-items {
+            margin-bottom: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .cart-item-info {
+            display: flex;
+            align-items: center;
+        }
+        
+        .cart-item-quantity {
+            margin: 0 10px;
+            font-weight: bold;
+        }
+        
+        .cart-item-controls {
+            display: flex;
+            align-items: center;
+        }
+        
+        .quantity-btn {
+            background: #f1f1f1;
+            border: none;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            cursor: pointer;
+        }
+        
+        .remove-btn {
+            background: #ce1126;
+            color: white;
+            border: none;
+            padding: 3px 8px;
+            border-radius: 3px;
+            margin-left: 10px;
+            cursor: pointer;
+        }
+        
+        .cart-total {
+            font-weight: bold;
+            font-size: 1.2rem;
+            text-align: right;
+            margin: 15px 0;
+            color: #ce1126;
+        }
+        
+        .order-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+        
+        .order-btn {
+            grid-column: span 2;
+            background: #ce1126;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 5px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .order-btn:hover {
+            background: #002868;
+        }
+        
+        .ecommerce-section {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        .ecommerce-logos {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin: 20px 0;
+        }
+        
+        .ecommerce-logo {
+            font-size: 2.5rem;
+            color: #ce1126;
+            text-decoration: none;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .ecommerce-logo span {
+            margin-top: 10px;
+            font-size: 1rem;
+            font-weight: bold;
+        }
+        
+        .instructions {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .instructions ol {
+            padding-left: 20px;
+            margin-top: 15px;
+        }
+        
+        .instructions li {
+            margin-bottom: 10px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .modal-title {
+            color: #ce1126;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .order-summary {
+            background: #f9f9f9;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            white-space: pre-line;
+        }
+        
+        .modal-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+        
+        .modal-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        
+        .copy-btn {
+            background: #ce1126;
+            color: white;
+        }
+        
+        .send-btn {
+            background: #002868;
+            color: white;
+        }
+        
+        .close-btn {
+            background: #f1f1f1;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 768px) {
+            .order-form, .shop-form {
+                grid-template-columns: 1fr;
+            }
+            
+            .order-btn {
+                grid-column: span 1;
+            }
+            
+            .ecommerce-logos {
+                flex-direction: column;
+                align-items: center;
+                gap: 20px;
+            }
+            
+            .menu-items {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                flex-wrap: wrap;
+            }
+            
+            .tab {
+                margin-bottom: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">IML</div>
+            <div class="tagline">Golden Triangle's First Online Food Ordering Service</div>
+            <p>No hassle - Order food and get delivered on time - Pay on delivery</p>
+        </header>
+        
+        <div class="tabs">
+            <button class="tab active" data-tab="food">Food Order</button>
+            <button class="tab" data-tab="shop">Product Order</button>
+        </div>
+        
+        <div class="tab-content active" id="food-tab">
+            <div class="menu-section">
+                <h2 class="section-title">TIFFIN</h2>
+                <div class="menu-items">
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Poori masala</div>
+                            <div class="item-price">20 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Poori masala" data-price="20">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Chapathi</div>
+                            <div class="item-price">20 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Chapathi" data-price="20">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Onion uttappam</div>
+                            <div class="item-price">20 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Onion uttappam" data-price="20">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Egg dosa</div>
+                            <div class="item-price">20 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Egg dosa" data-price="20">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Poha</div>
+                            <div class="item-price">15 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Poha" data-price="15">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="menu-section">
+                <h2 class="section-title">Sandwich</h2>
+                <div class="menu-items">
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Egg fry sandwich</div>
+                            <div class="item-price">10 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Egg fry sandwich" data-price="10">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Egg salad sandwich</div>
+                            <div class="item-price">10 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Egg salad sandwich" data-price="10">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Chicken salad sandwich</div>
+                            <div class="item-price">20 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Chicken salad sandwich" data-price="20">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">French toast sandwich</div>
+                            <div class="item-price">10 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="French toast sandwich" data-price="10">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Bread butter jam</div>
+                            <div class="item-price">10 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Bread butter jam" data-price="10">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="menu-section">
+                <h2 class="section-title">Egg Special</h2>
+                <div class="menu-items">
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Egg omlette</div>
+                            <div class="item-price">10 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Egg omlette" data-price="10">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Bread omlette</div>
+                            <div class="item-price">10 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Bread omlette" data-price="10">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Cheese bread omlette</div>
+                            <div class="item-price">15 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Cheese bread omlette" data-price="15">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Egg fry omlet</div>
+                            <div class="item-price">10 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Egg fry omlet" data-price="10">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Egg masala fry</div>
+                            <div class="item-price">10 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Egg masala fry" data-price="10">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Egg bonda (2 eggs)</div>
+                            <div class="item-price">20 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Egg bonda (2 eggs)" data-price="20">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="menu-section">
+                <h2 class="section-title">Snack Menu - MAGGI</h2>
+                <div class="menu-items">
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">SPECIAL MAGGI</div>
+                            <div class="item-price">20 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="MAGGI" data-price="20">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Plain maggi</div>
+                            <div class="item-price">20 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Plain maggi" data-price="20">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Schezwan maggi</div>
+                            <div class="item-price">20 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Schezwan maggi" data-price="20">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Cheese maggi</div>
+                            <div class="item-price">20 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Cheese maggi" data-price="20">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Vegitable maggi</div>
+                            <div class="item-price">20 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Vegitable maggi" data-price="20">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Egg maggi</div>
+                            <div class="item-price">20 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Egg maggi" data-price="20">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Chicken/curry maggi</div>
+                            <div class="item-price">25 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Chicken/curry maggi" data-price="25">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="menu-section">
+                <h2 class="section-title">Snacks</h2>
+                <div class="menu-items">
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Panipuri</div>
+                            <div class="item-price">15 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Panipuri" data-price="15">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Fries Cheese/ spicy</div>
+                            <div class="item-price">20 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Fries Cheese/ spicy" data-price="20">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">VADA</div>
+                            <div class="item-price">15 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="VADA" data-price="15">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">ALU pakoda</div>
+                            <div class="item-price">15 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="ALU pakoda" data-price="15">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Bread omlette</div>
+                            <div class="item-price">15 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Bread omlette" data-price="15">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="menu-section">
+                <h2 class="section-title">Chicken Shawarma</h2>
+                <div class="menu-items">
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Mini Shawarma</div>
+                            <div class="item-price">25 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Mini Shawarma" data-price="25">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Jumbo shawarma</div>
+                            <div class="item-price">35 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Jumbo shawarma" data-price="35">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="menu-section">
+                <h2 class="section-title">HOT DOG</h2>
+                <div class="menu-items">
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">VEG</div>
+                            <div class="item-price">10 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="VEG Hot Dog" data-price="10">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">EGG</div>
+                            <div class="item-price">15 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="EGG Hot Dog" data-price="15">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Chicken</div>
+                            <div class="item-price">20 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Chicken Hot Dog" data-price="20">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="menu-section">
+                <h2 class="section-title">Beverage Menu - Milk Shake</h2>
+                <div class="menu-items">
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Horlicks</div>
+                            <div class="item-price">20 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Horlicks" data-price="20">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Bournvita</div>
+                            <div class="item-price">20 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Bournvita" data-price="20">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Oreo</div>
+                            <div class="item-price">20 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Oreo" data-price="20">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Nutella</div>
+                            <div class="item-price">20 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Nutella" data-price="20">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Rosemilk</div>
+                            <div class="item-price">20 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Rosemilk" data-price="20">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Ovaltine</div>
+                            <div class="item-price">20 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Ovaltine" data-price="20">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Falooda</div>
+                            <div class="item-price">25 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Falooda" data-price="25">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Fruit custard</div>
+                            <div class="item-price">20 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Fruit custard" data-price="20">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="menu-section">
+                <h2 class="section-title">SODA Beverages</h2>
+                <div class="menu-items">
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Lime soda</div>
+                            <div class="item-price">15 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Lime soda" data-price="15">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Masala soda</div>
+                            <div class="item-price">15 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Masala soda" data-price="15">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="menu-section">
+                <h2 class="section-title">TEA</h2>
+                <div class="menu-items">
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Normal Tea</div>
+                            <div class="item-price">10 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Normal Tea" data-price="10">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Ginger tea</div>
+                            <div class="item-price">12 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Ginger tea" data-price="12">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Elachi tea</div>
+                            <div class="item-price">12 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Elachi tea" data-price="12">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Masala tea</div>
+                            <div class="item-price">12 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Masala tea" data-price="12">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Coffee</div>
+                            <div class="item-price">12 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Coffee" data-price="12">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="menu-section">
+                <h2 class="section-title">Healthy Menu</h2>
+                <div class="menu-items">
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Fruit smoothie</div>
+                            <div class="item-price">20 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Fruit smoothie" data-price="20">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Watermelon</div>
+                            <div class="item-price">20 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Watermelon" data-price="20">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Apple</div>
+                            <div class="item-price">20 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Apple" data-price="20">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">BANAna</div>
+                            <div class="item-price">20 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="BANAna" data-price="20">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Mango</div>
+                            <div class="item-price">20 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Mango" data-price="20">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Dragon fruit</div>
+                            <div class="item-price">20 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Dragon fruit" data-price="20">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Beetroot</div>
+                            <div class="item-price">20 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Beetroot" data-price="20">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Carrot</div>
+                            <div class="item-price">20 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Carrot" data-price="20">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="menu-section">
+                <h2 class="section-title">COFFEE</h2>
+                <div class="menu-items">
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Coffee hot</div>
+                            <div class="item-price">12 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Coffee hot" data-price="12">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">COLD Coffee</div>
+                            <div class="item-price">20 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="COLD Coffee" data-price="20">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Thai green coffee</div>
+                            <div class="item-price">20 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Thai green coffee" data-price="20">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Thai iced tea</div>
+                            <div class="item-price">20 yuan</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Thai iced tea" data-price="20">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="menu-section">
+                <h2 class="section-title">Weight Loss Smoothies</h2>
+                <div class="menu-items">
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Healthy green</div>
+                            <div class="item-price">25 yuan</div>
+                            <div class="item-desc">Cucumber + Banana + Spinach</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Healthy green" data-price="25">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Healthy red</div>
+                            <div class="item-price">25 yuan</div>
+                            <div class="item-desc">Spinach + Watermelon + Beetroot + Ginger</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Healthy red" data-price="25">Add to Cart</button>
+                    </div>
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <div class="item-name">Tropical smoothies</div>
+                            <div class="item-price">25 yuan</div>
+                            <div class="item-desc">Mango + Apple + Pineapple + Banana</div>
+                        </div>
+                        <button class="add-to-cart" data-item="Tropical smoothies" data-price="25">Add to Cart</button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="cart-section">
+                <h2 class="section-title">Your Food Order</h2>
+                <div class="cart-items" id="food-cart-items">
+                    <!-- Cart items will be added here dynamically -->
+                </div>
+                <div class="cart-total" id="food-cart-total">Total: 0 yuan</div>
+                
+                <div class="order-form">
+                    <div class="form-group">
+                        <label for="name">Full Name *</label>
+                        <input type="text" id="name" placeholder="Your name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="address">Address *</label>
+                        <textarea id="address" placeholder="Your full address" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="landmark">Landmark *</label>
+                        <input type="text" id="landmark" placeholder="Nearby landmark" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="whatsapp">WhatsApp Number (optional)</label>
+                        <input type="text" id="whatsapp" placeholder="Your WhatsApp number">
+                    </div>
+                    <div class="form-group">
+                        <label for="telegram">Telegram ID *</label>
+                        <input type="text" id="telegram" placeholder="Your Telegram ID" required>
+                    </div>
+                    <button class="order-btn" id="food-order-now">Order Now</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="tab-content" id="shop-tab">
+            <div class="ecommerce-section">
+                <h2 class="section-title">Shop Products Online</h2>
+                <p>Choose products from these platforms and send the product link and screenshot to @flashdeliveryIML on Telegram</p>
+                
+                <div class="ecommerce-logos">
+                    <a href="https://shopee.co.th" class="ecommerce-logo" target="_blank">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span>Shopee Thailand</span>
+                    </a>
+                    <a href="https://www.lazada.co.th" class="ecommerce-logo" target="_blank">
+                        <i class="fas fa-shopping-bag"></i>
+                        <span>Lazada Thailand</span>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="cart-section">
+                <h2 class="section-title">Your Product Order</h2>
+                
+                <div class="order-form shop-form">
+                    <div class="form-group">
+                        <label for="shop-name">Full Name *</label>
+                        <input type="text" id="shop-name" placeholder="Your name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="shop-address">Address *</label>
+                        <textarea id="shop-address" placeholder="Your full address" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="shop-landmark">Landmark *</label>
+                        <input type="text" id="shop-landmark" placeholder="Nearby landmark" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="website">Website Name *</label>
+                        <select id="website" required>
+                            <option value="">Select Website</option>
+                            <option value="Shopee">Shopee</option>
+                            <option value="Lazada">Lazada</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="product-link">Product Link *</label>
+                        <input type="url" id="product-link" placeholder="Paste product link here" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="quantity">Quantity *</label>
+                        <input type="number" id="quantity" min="1" value="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="color">Color (if applicable)</label>
+                        <input type="text" id="color" placeholder="Product color">
+                    </div>
+                    <div class="form-group">
+                        <label for="size">Size (if applicable)</label>
+                        <input type="text" id="size" placeholder="Product size">
+                    </div>
+                    <div class="form-group">
+                        <label for="shop-telegram">Telegram ID *</label>
+                        <input type="text" id="shop-telegram" placeholder="Your Telegram ID" required>
+                    </div>
+                    <button class="order-btn" id="shop-now">Order Product</button>
+                </div>
+            </div>
+        </div>
+        
+        <div class="instructions">
+            <h2 class="section-title">How to Order</h2>
+            <ol>
+                <li>Add items to your cart from the menu</li>
+                <li>Fill in your delivery details</li>
+                <li>Click "Order Now" to generate your order summary</li>
+                <li>Copy the order details and send to @flashdeliveryIML on Telegram</li>
+                <li>Pay when your order is delivered!</li>
+            </ol>
+        </div>
+    </div>
+    
+    <div class="modal" id="order-modal">
+        <div class="modal-content">
+            <h2 class="modal-title">Your Order Summary</h2>
+            <div class="order-summary" id="order-summary-text"></div>
+            <p>Copy this order and send it to @flashdeliveryIML on Telegram</p>
+            <div class="modal-buttons">
+                <button class="modal-btn copy-btn" id="copy-order">Copy Order</button>
+                <a class="modal-btn send-btn" id="send-telegram" target="_blank">Send via Telegram</a>
+                <button class="modal-btn close-btn" id="close-modal">Close</button>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>© 2025 IML Food Delivery | Golden Triangle's Favorite Food Service</p>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const foodCart = [];
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            const foodCartItems = document.getElementById('food-cart-items');
+            const foodCartTotal = document.getElementById('food-cart-total');
+            const orderModal = document.getElementById('order-modal');
+            const orderSummaryText = document.getElementById('order-summary-text');
+            const copyOrderBtn = document.getElementById('copy-order');
+            const sendTelegramBtn = document.getElementById('send-telegram');
+            const closeModalBtn = document.getElementById('close-modal');
+            
+            // Tab functionality
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    tabs.forEach(t => t.classList.remove('active'));
+                    tabContents.forEach(tc => tc.classList.remove('active'));
+                    
+                    this.classList.add('active');
+                    document.getElementById(`${tabId}-tab`).classList.add('active');
+                });
+            });
+            
+            // Add to cart functionality
+            document.querySelectorAll('.add-to-cart').forEach(button => {
+                button.addEventListener('click', function() {
+                    const item = this.getAttribute('data-item');
+                    const price = parseInt(this.getAttribute('data-price'));
+                    
+                    // Check if item already in cart
+                    const existingItem = foodCart.find(cartItem => cartItem.item === item);
+                    
+                    if (existingItem) {
+                        existingItem.quantity += 1;
+                    } else {
+                        foodCart.push({ item, price, quantity: 1 });
+                    }
+                    
+                    updateFoodCart();
+                });
+            });
+            
+            // Update food cart display
+            function updateFoodCart() {
+                foodCartItems.innerHTML = '';
+                let total = 0;
+                
+                if (foodCart.length === 0) {
+                    foodCartItems.innerHTML = '<div class="cart-item">Your cart is empty</div>';
+                } else {
+                    foodCart.forEach(cartItem => {
+                        const itemTotal = cartItem.price * cartItem.quantity;
+                        total += itemTotal;
+                        
+                        const cartItemElement = document.createElement('div');
+                        cartItemElement.className = 'cart-item';
+                        cartItemElement.innerHTML = `
+                            <div class="cart-item-info">
+                                <div>${cartItem.item}</div>
+                            </div>
+                            <div class="cart-item-controls">
+                                <button class="quantity-btn decrease-btn" data-item="${cartItem.item}">-</button>
+                                <span class="cart-item-quantity">${cartItem.quantity}</span>
+                                <button class="quantity-btn increase-btn" data-item="${cartItem.item}">+</button>
+                                <button class="remove-btn" data-item="${cartItem.item}">Remove</button>
+                            </div>
+                            <div>${itemTotal} yuan</div>
+                        `;
+                        
+                        foodCartItems.appendChild(cartItemElement);
+                    });
+                    
+                    // Add event listeners to quantity buttons
+                    document.querySelectorAll('.decrease-btn').forEach(btn => {
+                        btn.addEventListener('click', function() {
+                            const item = this.getAttribute('data-item');
+                            const cartItem = foodCart.find(ci => ci.item === item);
+                            
+                            if (cartItem.quantity > 1) {
+                                cartItem.quantity -= 1;
+                            } else {
+                                foodCart.splice(foodCart.indexOf(cartItem), 1);
+                            }
+                            
+                            updateFoodCart();
+                        });
+                    });
+                    
+                    document.querySelectorAll('.increase-btn').forEach(btn => {
+                        btn.addEventListener('click', function() {
+                            const item = this.getAttribute('data-item');
+                            const cartItem = foodCart.find(ci => ci.item === item);
+                            cartItem.quantity += 1;
+                            updateFoodCart();
+                        });
+                    });
+                    
+                    document.querySelectorAll('.remove-btn').forEach(btn => {
+                        btn.addEventListener('click', function() {
+                            const item = this.getAttribute('data-item');
+                            const cartItem = foodCart.find(ci => ci.item === item);
+                            foodCart.splice(foodCart.indexOf(cartItem), 1);
+                            updateFoodCart();
+                        });
+                    });
+                }
+                
+                foodCartTotal.textContent = `Total: ${total} yuan`;
+            }
+            
+            // Food order now functionality
+            document.getElementById('food-order-now').addEventListener('click', function() {
+                const name = document.getElementById('name').value;
+                const address = document.getElementById('address').value;
+                const landmark = document.getElementById('landmark').value;
+                const whatsapp = document.getElementById('whatsapp').value;
+                const telegram = document.getElementById('telegram').value;
+                
+                if (!name || !address || !landmark || !telegram) {
+                    alert('Please fill in all required fields: Name, Address, Landmark, and Telegram ID');
+                    return;
+                }
+                
+                if (foodCart.length === 0) {
+                    alert('Your cart is empty. Please add some items before ordering.');
+                    return;
+                }
+                
+                // Create order summary
+                let orderSummary = `IML Food Order\n`;
+                orderSummary += `Name: ${name}\n`;
+                orderSummary += `Address: ${address}\n`;
+                orderSummary += `Landmark: ${landmark}\n`;
+                if (whatsapp) orderSummary += `WhatsApp: ${whatsapp}\n`;
+                orderSummary += `Telegram: ${telegram}\n\n`;
+                orderSummary += `Order Details:\n`;
+                
+                foodCart.forEach(cartItem => {
+                    orderSummary += `${cartItem.item} x ${cartItem.quantity} - ${cartItem.price * cartItem.quantity} yuan\n`;
+                });
+                
+                orderSummary += `\nTotal: ${foodCartTotal.textContent}`;
+                
+                // Show modal with order summary
+                orderSummaryText.textContent = orderSummary;
+                orderModal.style.display = 'flex';
+                
+                // Set Telegram link
+                const telegramText = encodeURIComponent(orderSummary);
+                sendTelegramBtn.setAttribute('href', `https://t.me/flashdeliveryIML?text=${telegramText}`);
+            });
+            
+            // Shop order now functionality
+            document.getElementById('shop-now').addEventListener('click', function() {
+                const name = document.getElementById('shop-name').value;
+                const address = document.getElementById('shop-address').value;
+                const landmark = document.getElementById('shop-landmark').value;
+                const website = document.getElementById('website').value;
+                const productLink = document.getElementById('product-link').value;
+                const quantity = document.getElementById('quantity').value;
+                const color = document.getElementById('color').value;
+                const size = document.getElementById('size').value;
+                const telegram = document.getElementById('shop-telegram').value;
+                
+                if (!name || !address || !landmark || !website || !productLink || !quantity || !telegram) {
+                    alert('Please fill in all required fields');
+                    return;
+                }
+                
+                // Create order summary
+                let orderSummary = `IML Product Order\n`;
+                orderSummary += `Name: ${name}\n`;
+                orderSummary += `Address: ${address}\n`;
+                orderSummary += `Landmark: ${landmark}\n`;
+                orderSummary += `Website: ${website}\n`;
+                orderSummary += `Product Link: ${productLink}\n`;
+                orderSummary += `Quantity: ${quantity}\n`;
+                if (color) orderSummary += `Color: ${color}\n`;
+                if (size) orderSummary += `Size: ${size}\n`;
+                orderSummary += `Telegram: ${telegram}`;
+                
+                // Show modal with order summary
+                orderSummaryText.textContent = orderSummary;
+                orderModal.style.display = 'flex';
+                
+                // Set Telegram link
+                const telegramText = encodeURIComponent(orderSummary);
+                sendTelegramBtn.setAttribute('href', `https://t.me/flashdeliveryIML?text=${telegramText}`);
+            });
+            
+            // Copy order functionality
+            copyOrderBtn.addEventListener('click', function() {
+                const textArea = document.createElement('textarea');
+                textArea.value = orderSummaryText.textContent;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                
+                alert('Order details copied to clipboard!');
+            });
+            
+            // Close modal functionality
+            closeModalBtn.addEventListener('click', function() {
+                orderModal.style.display = 'none';
+            });
+            
+            // Initialize cart
+            updateFoodCart();
+        });
+    </script>
+</body>
+</html>
